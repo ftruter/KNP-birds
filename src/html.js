@@ -41,14 +41,13 @@ import {
   statusLabel,
   viewLabel,
 } from './guide.js'
-import { ARD_LINK } from './head.js'
+import { ARD_LINK, TRUTER_URL, agentUrls } from './head.js'
 import { RESIDENCY_ANCHOR } from './seasons.js'
 import {
   rowsForFamilies,
   rowsForFamily,
   rowsForSpeciesIndex,
 } from './catalog.js'
-import { agentUrls } from './head.js'
 import { clientSrc, offlineSrc, styleSrc } from './client.js'
 import { taxonomySectionHtml } from './taxonomy.js'
 import { ICON_LINKS } from './icon.js'
@@ -1327,7 +1326,7 @@ ${main}
 <footer class="site-footer">
 <div class="wrap">
 <div class="footer-grid">
-<p>Birds of Kruger National Park</p>
+<p>Birds of Kruger National Park, part of <a href="${TRUTER_URL}">truter.world</a></p>
 <p><a href="${MAMMALS_URL}" title="Switch to our sister site">Mammals</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap"${path === '/sitemap' ? ' aria-current="page"' : ''}>Sitemap</a> · <a href="/facts"${path === '/facts' ? ' aria-current="page"' : ''}>Facts table</a> · <a href="/vocab/colours"${path === '/vocab/colours' ? ' aria-current="page"' : ''}>Colours</a> · <a href="/credits"${path === '/credits' ? ' aria-current="page"' : ''}>Credits</a> · <a href="${escapeHtml(alts.md)}">Markdown</a> · <a href="${escapeHtml(alts.json)}">JSON</a></p>
 </div>
 ${agentHtml(origin)}
