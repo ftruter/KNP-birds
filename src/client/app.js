@@ -580,8 +580,22 @@ const taxCurve = (x1, y1, x2, y2) => {
 
 const bindTaxonomy = () => {
   const host = document.getElementById('taxonomy-tree')
+  if (!host) return
   const dataEl = document.getElementById('taxonomy-data')
-  if (!host || !dataEl) return
+  if (!dataEl) {
+    const toggled = ({ target }) => {
+      let parent = target.parentElement
+      while (parent && parent.tagName !== 'DETAILS')
+        parent = parent.parentElement
+      if (!parent) return
+      const div = parent.querySelector('div')
+      if (!div) return
+      const expandedChild = div.querySelector(':scope > details:open')
+      parent.classList.toggle('one', Boolean(expandedChild))
+    }
+    for (const el of host.querySelectorAll('details')) el.ontoggle = toggled
+    return
+  }
   let data
   try {
     data = JSON.parse(dataEl.textContent)

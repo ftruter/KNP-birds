@@ -144,9 +144,6 @@ ${families
   )
   .join('\n')}
 </ul>
-<script>
-  document.body.queryElement('nav[aria-label="Families]')?.style.display = 'none'
-</script>
 </nav>`
 }
 
@@ -177,7 +174,7 @@ ${HOME_BROWSE.map((item) => `<li><a href="${item.href}">${escapeHtml(item.name)}
 <p class="ask-ai-link"><a href="${HOME_ASK_AI.href}">${escapeHtml(HOME_ASK_AI.name)}</a>: ${escapeHtml(HOME_ASK_AI.description)}</p>
 ${OFFLINE_PANEL}
 ${taxonomySectionHtml(taxonomy)}
-${familyIndexHtml(familiesIndex)}
+
 <h2>What these pages compare</h2>
 <ol class="compare-list">
 <li>Chicks and juveniles against adults</li>
