@@ -693,19 +693,12 @@ test('the home page counts the species and family indexes', async () => {
   assert.equal(familyCount, 86)
   assert.match(html, /href="\/credits"/)
   assert.doesNotMatch(html, /<h2>Species<\/h2>/)
-  assert.doesNotMatch(html, /href="\/species\//)
   assert.doesNotMatch(html, /<h2>Families<\/h2>/)
   assert.doesNotMatch(html, /<table/)
   assert.doesNotMatch(markdown, /## Species\n/)
   assert.doesNotMatch(markdown, /## Families\n/)
-  assert.match(html, /<h2>Browse by family<\/h2>/)
-  assert.match(html, /<ul class="family-index">/)
-  assert.match(html, /href="\/family\/psittacidae"/)
-  assert.match(html, /href="\/family\/picidae"/)
-  assert.equal(
-    (html.match(/href="\/family\/[^"]+"/g) || []).length,
-    familyCount,
-  )
+  assert.doesNotMatch(html, /<h2>Browse by family<\/h2>/)
+  assert.doesNotMatch(html, /href="\/species\//)
   assert.match(
     markdown,
     /## Browse by family\n\n- \[African and New World parrots\]\(https:\/\/birds\.truter\.world\/family\/psittacidae\) \(_Psittacidae_\)/,

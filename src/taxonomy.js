@@ -78,7 +78,7 @@ export const taxonomyPayload = (doc) => ({
 
 const names = (node) => ({
   en: node.en,
-  ...(node.af ? { af: node.af } : {}),
+  af: node.af ?? node.en, // Borrow name from English if no native name is known
   la: node.scientificName,
 })
 
@@ -96,26 +96,73 @@ export const taxonomySectionHtml = (doc) => {
   const noteList =
     notes.length === 0
       ? ''
-      : `<details class="more taxonomy-notes">
-<summary>Notes on these orders</summary>
-<ul>
-${notes.map((note) => `<li>${escapeHtml(note)}</li>`).join('\n')}
-</ul>
-</details>`
-  const payload = JSON.stringify(taxonomyPayload(doc)).replaceAll(
-    '<',
-    '\\u003c',
-  )
+      : `
+      <details class="more taxonomy-notes">
+        <summary>Notes on these orders</summary>
+        <ul>
+          ${notes.map((note) => `<li>${escapeHtml(note)}</li>`).join('\n')}
+        </ul>
+      </details>`
+  const info = taxonomyPayload(doc)
+  const openIfOnlyChild = (collection) => (collection.length == 1 ? 'open' : '')
+  const capsule = (kind, node) => {
+    const image = safeHttpUrl(node.img)
+    const style = image
+      ? ` style="background-image: url(${escapeHtml(image)})"`
+      : ''
+    return `
+  <capsule${style}>
+    <ul class="names ${kind}">
+      <li class="en">${escapeHtml(node.en)}</li>
+      <li class="af">${escapeHtml(node.af)}</li>
+      <li class="la">${escapeHtml(node.la)}</li>
+    </ul>
+  </capsule>`
+  }
   return `<section class="taxonomy" aria-labelledby="taxonomy-heading">
 <h2 id="taxonomy-heading">Interactive taxonomy</h2>
+<div id="taxonomy-tree" class="taxonomy-tree">
+  <details open>
+    <summary>${capsule('root', info.root)}</summary>
+    <div>
+    ${info.orders
+      .map(
+        (order) => `
+      <details name="order">
+        <summary>${capsule('order', order)}</summary>
+        <div>
+        ${order.families
+          .map(
+            (family) => `
+          <details name="${order.la}-family" ${openIfOnlyChild(order.families)}>
+            <summary>${capsule('family', family)}</summary>
+            <div>
+            ${family.species
+              .map(
+                (specie) => `
+              <details name="${family.la}-species" ${openIfOnlyChild(family.species)}>
+                <summary>${capsule('species', specie)}</summary>
+                <a href="${escapeHtml(specie.href)}">info</a>
+              </details>
+            `,
+              )
+              .join('')}
+          </div>
+          </details>
+        `,
+          )
+          .join('')}
+        </div>
+      </details>
+    `,
+      )
+      .join('')}
+    </div>
+  </details>
+</div>
 <p class="taxonomy-source">${sourceLine(doc.source)}</p>
 <p class="taxonomy-help">Orders start closed. Open one order, then one family, to reach its species. Only one of each stays open.</p>
 ${noteList}
-<div id="taxonomy-tree" class="taxonomy-tree">
-<p class="taxonomy-pending">The diagram is drawn by the page script.</p>
-</div>
-<script type="application/json" id="taxonomy-data">${payload}</script>
-<noscript><p>This diagram needs JavaScript. Every family is also listed under Browse by family.</p></noscript>
 </section>`
 }
 

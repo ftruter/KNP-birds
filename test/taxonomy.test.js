@@ -72,7 +72,7 @@ test('every family is placed in one IOC order, with every species under it', asy
   ])
 })
 
-test('the home page embeds the tree and does not add a species link in the markup', async () => {
+test('the home page links each species in the taxonomy tree to its page', async () => {
   const doc = await readJson('data/index/taxonomy.json')
   const html = renderHomeHtml({
     origin: 'https://birds.truter.world',
@@ -82,31 +82,20 @@ test('the home page embeds the tree and does not add a species link in the marku
   })
   assert.match(html, /<h2 id="taxonomy-heading">Interactive taxonomy<\/h2>/)
   assert.match(html, /IOC World Bird List \(v15\.2\)/)
-  assert.match(html, /id="taxonomy-data"/)
   assert.match(html, /Orders start closed/)
   assert.match(html, /Bucorvidae/)
   const payload = taxonomyPayload(doc)
-  const embedded = html.match(
-    /<script type="application\/json" id="taxonomy-data">([\s\S]*?)<\/script>/,
-  )
-  assert.ok(embedded)
-  assert.deepEqual(JSON.parse(embedded[1]), payload)
   assert.equal(payload.orders.length, 27)
-  assert.equal(
-    payload.orders.reduce(
-      (sum, order) =>
-        sum +
-        order.families.reduce(
-          (inner, family) => inner + family.species.length,
-          0,
-        ),
-      0,
+  const speciesHrefs = payload.orders.flatMap((order) =>
+    order.families.flatMap((family) =>
+      family.species.map((species) => species.href),
     ),
-    493,
   )
-  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'))
-  assert.equal((main.match(/href="\/family\/[^"]+"/g) || []).length, 86)
-  assert.doesNotMatch(main, /href="\/species\//)
+  assert.equal(speciesHrefs.length, 493)
+  assert.ok(speciesHrefs.includes('/species/struthio-camelus'))
+  for (const href of speciesHrefs)
+    assert.match(html, new RegExp(`<a href="${href}">info</a>`))
+  assert.doesNotMatch(html, /href="undefined"|url\(undefined\)/)
   const ordersFile = JSON.parse(
     await readFile(
       new URL('../data/taxonomy/orders.json', import.meta.url),
