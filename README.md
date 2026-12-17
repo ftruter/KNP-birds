@@ -2,7 +2,7 @@
 
 An open reference to the birds of **Kruger National Park (KNP)**, South Africa, written for humans and AI agents alike.
 
-Live site (coming soon): <https://birds.truter.world>
+Live site: <https://birds.truter.world>
 
 ## What's in scope
 
@@ -175,9 +175,9 @@ ppnpm run models:publish
 
 This is a public open source project. Pull requests are welcome, but only the project owner ([@ftruter](https://github.com/ftruter)) can approve and merge them.
 
-## Status
+## Listing
 
-The website comes first; species research and content follow.
+This model is listed on [Truter.World](https://truter.world).
 
 ## License
 
