@@ -815,6 +815,21 @@ test('the home page counts the species and family indexes', async () => {
   }
 })
 
+test('every page links back to truter.world', () => {
+  const html = renderHomeHtml({ origin: 'https://birds.truter.world' })
+  assert.match(
+    html.match(/<footer[\s\S]*<\/footer>/)[0],
+    /part of <a href="https:\/\/truter\.world">truter\.world<\/a>/,
+  )
+  const markdown = renderHomeMarkdown({
+    origin: 'https://birds.truter.world',
+  })
+  assert.match(
+    markdown,
+    /Part of \[truter\.world\]\(https:\/\/truter\.world\)\.\n/,
+  )
+})
+
 test('the credits page names sources, taxonomy, and the site, and credits media from the data', async () => {
   const doc = await readJson('data/index/credits.json')
   const html = renderCreditsHtml({

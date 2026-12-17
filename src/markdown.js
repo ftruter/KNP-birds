@@ -44,7 +44,7 @@ import {
   rowsForFamily,
   rowsForSpeciesIndex,
 } from './catalog.js'
-import { agentNote, siteOrigin } from './head.js'
+import { agentNote, siteOrigin, TRUTER_URL } from './head.js'
 import {
   FACTS_COLUMNS,
   FACTS_INTRO,
@@ -803,7 +803,7 @@ export const pageMd = ({ path, title, sample, body, origin, suffix = '' }) => {
   const alts = alternates(path, suffix)
   const banner = sample ? `> ${SAMPLE_NOTICE}\n\n` : ''
   return absoluteLinks(
-    `# ${inlineText(title)}\n\n${agentNote(origin)}\n\n${banner}${body.trim()}\n\n---\n\nAlso available as [HTML](${alts.html}) and [JSON](${alts.json}).\n`,
+    `# ${inlineText(title)}\n\n${agentNote(origin)}\n\n${banner}${body.trim()}\n\n---\n\nAlso available as [HTML](${alts.html}) and [JSON](${alts.json}).\n\nPart of [truter.world](${TRUTER_URL}).\n`,
     origin,
   )
 }

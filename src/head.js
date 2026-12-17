@@ -18,6 +18,9 @@ export const iconLinks = (
 
 export const CANONICAL_ORIGIN = 'https://birds.truter.world'
 
+/** The site this guide belongs to. Every page links back to it. */
+export const TRUTER_URL = 'https://truter.world'
+
 /** The origin a page was asked on, or the canonical one when none is given. */
 export const siteOrigin = (origin) =>
   typeof origin === 'string' && /^https?:\/\//.test(origin)
