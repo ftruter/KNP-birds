@@ -3,6 +3,7 @@ import identifyJs from './client/identify.js'
 import identifyWorkerJs from './client/identify-worker.js'
 import identifyCaptureJs from './client/identify-capture.js'
 import identifyPhotoJs from './client/identify-photo.js'
+import sightingsJs from './client/sightings.js'
 import offlineJs from './client/offline.js'
 import serviceWorkerJs from './client/sw.js'
 import { css } from './style.js'
@@ -33,6 +34,7 @@ export const identifyScripts = {
   '/identify-worker.js': identifyWorkerJs,
   '/identify-capture.js': identifyCaptureJs,
   '/identify-photo.js': identifyPhotoJs,
+  '/sightings.js': sightingsJs,
 }
 
 export const identifySrc = (path) =>

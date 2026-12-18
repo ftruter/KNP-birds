@@ -25,7 +25,8 @@ const PAGE_CSP =
  * a Web Worker. The worker script is sent with the same policy, because a
  * worker is governed by the policy on its own response, not the page's. It
  * fetches its model under `connect-src`. Only the sound page may use the
- * microphone, and only the photo page the camera, for its Live mode. The
+ * microphone, and only the photo page the camera, for its Live mode. Both
+ * identify pages may ask for a location, for the sightings log. The
  * camera picture is shown from a stream object and photos are drawn on a
  * canvas, so neither needs `media-src` or `img-src` to allow `blob:`.
  * PAGE_CSP ends with script-src, so the first addition extends that directive.
@@ -39,9 +40,10 @@ export const IDENTIFY_CSP = `${PAGE_CSP} 'wasm-unsafe-eval'; worker-src 'self'`
  */
 export const SERVICE_WORKER_CSP = "default-src 'self'"
 export const IDENTIFY_PERMISSIONS =
-  'camera=(), microphone=(self), geolocation=()'
+  'camera=(), microphone=(self), geolocation=(self)'
 /** /identify/photo only: its Live mode shows the camera in the page. */
-export const PHOTO_PERMISSIONS = 'camera=(self), microphone=(), geolocation=()'
+export const PHOTO_PERMISSIONS =
+  'camera=(self), microphone=(), geolocation=(self)'
 
 const OBJECT_CSP =
   "default-src 'none'; style-src 'none'; script-src 'none'; sandbox"

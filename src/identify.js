@@ -327,7 +327,7 @@ export const coverageSentence = (counts) =>
   `The recogniser knows ${counts.covered} of the ${counts.species} species in this guide. It can never return the other ${counts.species - counts.covered}: ${counts.notInModel} are not in the model, and ${counts.broaderLabelOnly} have only a broader label that also covers birds from elsewhere.`
 
 export const PRIVACY_NOTE =
-  'Your recording is analysed on this device. It is not uploaded and it is not kept: it is gone when you leave or reload the page.'
+  'Your recording is analysed on this device. It is not uploaded and it is not kept: it is gone when you leave or reload the page. When a species is named, the name, the confidence, the time and a place are saved as a sighting. The place comes from this device only if you allow it, or you can save the sighting with no place. The recording is never part of that sighting.'
 
 export const NO_JS_NOTE =
   'Recognition needs JavaScript, which is off or blocked.'
@@ -538,4 +538,4 @@ export const deriveIdentifyPhoto = (speciesDocs, familyDocs, model) => {
 }
 
 export const PHOTO_PRIVACY_NOTE =
-  'Your photo is analysed on this device. It is not uploaded and it is not kept: it is gone when you leave or reload the page.'
+  'Your photo is analysed on this device. It is not uploaded and it is not kept: it is gone when you leave or reload the page. When a species is named, the name, the confidence, the time and a place are saved as a sighting. The only thing read from the photo is a GPS latitude and longitude in its EXIF data, on this device. If the photo has none, the place comes from this device only if you allow it, or you can save the sighting with no place. The photo is never part of that sighting.'

@@ -94,6 +94,10 @@ test('without javascript the page explains itself and links onward', async () =>
   // The controls are in the page but hidden until the script shows them.
   assert.match(body, /<section id="identify" class="identify" hidden /)
   assert.match(body, /not uploaded and it is not kept/)
+  assert.match(body, /The recording is never part of that sighting/)
+  assert.match(body, /id="identify-place"/)
+  assert.match(body, /id="identify-place-skip"/)
+  assert.match(body, /data-sightings="\/sightings\.js\?v=[0-9a-f]+"/)
   assert.match(body, /<button type="button" id="identify-record"/)
   assert.match(body, /<button type="button" id="identify-listen"/)
   // The list changes every second while listening, so it is not a live
@@ -143,7 +147,7 @@ test('the microphone and wasm are allowed on this page only', async () => {
   )
   assert.equal(
     IDENTIFY_PERMISSIONS,
-    'camera=(), microphone=(self), geolocation=()',
+    'camera=(), microphone=(self), geolocation=(self)',
   )
 
   // A worker is governed by the policy on its own script.

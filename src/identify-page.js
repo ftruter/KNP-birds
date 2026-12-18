@@ -17,6 +17,7 @@ import {
   sentence,
 } from './identify.js'
 import { pageMd } from './markdown.js'
+import { sightingPlaceHtml } from './sightings.js'
 
 const TITLE = 'Identify a bird by its call'
 const INTRO =
@@ -62,7 +63,7 @@ export const renderIdentifySoundHtml = ({ origin, doc }) => {
 <p>${escapeHtml(INTRO)}</p>
 <p class="identify-privacy">${escapeHtml(PRIVACY_NOTE)}</p>
 <p id="identify-nojs" class="identify-note"><span id="identify-nojs-reason">${escapeHtml(NO_JS_NOTE)}</span> You can still browse the <a href="/species">species list</a> or <a href="/search">search by name</a>, and every species page has its calls.</p>
-<section id="identify" class="identify" hidden data-doc="${IDENTIFY_SOUND_PATH}.json" data-worker="${escapeHtml(identifySrc('/identify-worker.js'))}" data-capture="${escapeHtml(identifySrc('/identify-capture.js'))}" data-models="${escapeHtml(modelBase)}" data-model-file="${escapeHtml(MODEL_ASSETS.model.file)}" data-model-bytes="${MODEL_ASSETS.model.bytes}" data-download-bytes="${downloadBytes}" data-cache="identify-sound-${escapeHtml(MODEL_ASSETS.version)}" data-checks="${escapeHtml(JSON.stringify(modelChecks(modelBase + MODEL_ASSETS.model.file, MODEL_ASSETS.model.sha256)))}">
+<section id="identify" class="identify" hidden data-doc="${IDENTIFY_SOUND_PATH}.json" data-worker="${escapeHtml(identifySrc('/identify-worker.js'))}" data-capture="${escapeHtml(identifySrc('/identify-capture.js'))}" data-sightings="${escapeHtml(identifySrc('/sightings.js'))}" data-models="${escapeHtml(modelBase)}" data-model-file="${escapeHtml(MODEL_ASSETS.model.file)}" data-model-bytes="${MODEL_ASSETS.model.bytes}" data-download-bytes="${downloadBytes}" data-cache="identify-sound-${escapeHtml(MODEL_ASSETS.version)}" data-checks="${escapeHtml(JSON.stringify(modelChecks(modelBase + MODEL_ASSETS.model.file, MODEL_ASSETS.model.sha256)))}">
 <p id="identify-status" class="identify-status" role="status" aria-live="polite"></p>
 <div id="identify-consent" hidden>
 <h2>Download the recogniser</h2>
@@ -97,6 +98,7 @@ export const renderIdentifySoundHtml = ({ origin, doc }) => {
 <p id="identify-timing" class="identify-timing" hidden></p>
 </details>
 </section>
+${sightingPlaceHtml()}
 </section>
 <h2 id="reading">How to read the results</h2>
 <ul>
@@ -145,6 +147,7 @@ This is an interactive page for people. It needs a browser with JavaScript, WebA
 ## How it works
 
 - ${PRIVACY_NOTE}
+- A named species is one row in the public sightings log, \`GET /api/sightings\`. Search with \`?species=<slug>\`, or \`?south=&west=&north=&east=\` for a box, or \`?latitude=&longitude=&radiusKm=\` for a radius. A row saved with no place has \`locationSource\` of \`declined\` and null coordinates, and place searches leave it out.
 - ${DOWNLOAD_NOTE} The visitor is asked before the download starts.
 - The model is ${inlineText(doc?.model?.name ?? MODEL_CREDIT.name)} (${MODEL_CREDIT.licence}), run with ${MODEL_CREDIT.runtime.name} as WebAssembly in a Web Worker. Model and runtime are served from this site, under \`${modelBase}\`.
 - The recording is resampled to 48 kHz mono and scored in 3-second windows that overlap by half. A species scores the mean of its three best windows.

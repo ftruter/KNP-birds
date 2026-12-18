@@ -443,6 +443,7 @@ export const liveNext = (state, scores, { species, families = {}, month }) => {
             name: first.bird.en,
             family: false,
             confidence: first.confidence,
+            score: first.score,
             outOfSeason: first.outOfSeason,
           }
   const streak = !top ? 0 : top.href === state.leader ? state.streak + 1 : 1
@@ -714,6 +715,23 @@ const boot = async () => {
   if (note) note.hidden = true
   root.hidden = false
 
+  let sightingsApi = null
+  let photoGps = null
+  const recordSighting = (bird, score, exif = null) => {
+    sightingsApi ??= import(root.dataset.sightings)
+    sightingsApi
+      .then((api) =>
+        api.recordIdentification({
+          channel: 'photo',
+          speciesSlug: bird.slug,
+          speciesName: bird.en,
+          score,
+          exif,
+        }),
+      )
+      .catch((error) => console.error(error))
+  }
+
   const status = part('status')
   const progress = part('progress')
   const consent = part('consent')
@@ -963,9 +981,16 @@ const boot = async () => {
       say('That file is larger than 60 MiB. Choose a smaller photo.')
       return
     }
+    photoGps = null
     busy(true)
     results.hidden = true
     say('Reading the photo.')
+    try {
+      const api = await (sightingsApi ??= import(root.dataset.sightings))
+      photoGps = api.readExifGps(new Uint8Array(await file.arrayBuffer()))
+    } catch {
+      photoGps = null
+    }
     let bitmap = null
     try {
       bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
@@ -1166,6 +1191,13 @@ const boot = async () => {
         : `Finished. ${result.candidates.length} ${result.candidates.length === 1 ? 'candidate' : 'candidates'} listed below.`,
     )
     heading.focus()
+    if (
+      (result.kind === 'species' || result.kind === 'unsure') &&
+      result.candidates[0]
+    ) {
+      const top = result.candidates[0]
+      recordSighting(top.bird, top.score, photoGps)
+    }
   }
 
   /** The recogniser's scores for the chosen square. */
@@ -1254,6 +1286,12 @@ const boot = async () => {
         element('span', { class: 'identify-live-word' }),
       )
       say(`${shown.family ? 'Family' : 'Seen'}: ${shown.name}.`)
+      if (!shown.family)
+        recordSighting(
+          { slug: shown.href.slice('/species/'.length), en: shown.name },
+          shown.score,
+          null,
+        )
     }
     if (shown) {
       const word = `(${WORD[shown.confidence].toLowerCase()}${shown.outOfSeason ? ', not usually present this month' : ''})`
@@ -1392,6 +1430,7 @@ const boot = async () => {
 
   const startLive = async () => {
     if (live || !finder || !guide) return
+    photoGps = null
     busy(true)
     let stream = null
     try {

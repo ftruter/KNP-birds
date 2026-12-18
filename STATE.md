@@ -13,13 +13,13 @@ Open reference to the birds of Kruger National Park (and bordering Marloth Park)
 
 ## Stack and deploy
 
-- Cloudflare Worker (`src/worker.js`, `wrangler.toml`) reads JSON from the `BIRDS_KV` namespace and renders every page on the server. A CDN caches responses in front of the Worker.
+- Cloudflare Worker (`src/worker.js`, `wrangler.toml`) reads JSON from the `BIRDS_KV` namespace and renders every page on the server. A CDN caches responses in front of the Worker. Sightings are rows in D1 (`SIGHTINGS_DB`), not in KV.
 - Photographs and cleaned audio live in the `knp-birds-images` R2 bucket. Custom domain: `birds.truter.world`.
 - Each page is served three ways from the same KV key: no extension is HTML, `.md` is Markdown for agents, `.json` is the stored document. Same rule for species, families, indexes, credits, and home.
 - Machines also get `/.well-known/ard.json` and a public read-only MCP `search` tool at `POST /mcp`.
 - `/ask-ai` gives visitors a prompt to paste into their own chat AI (`src/prompt.js`). It points the AI at `/.md` and `/search.md?q=…`. Markdown pages write every link out in full (`absoluteLinks` in `src/markdown.js`) so such an AI can follow them. Notes: `docs/ard.md`.
 - JavaScript is first-party progressive enhancement only (`src/client`). CSP includes `script-src 'self'`. The site must still work with JavaScript off.
-- Workers Builds on `main`: `pnpm install --frozen-lockfile` (automatic, from the lockfile) then `npm run deploy` (the dashboard setting, left on npm on purpose; use pnpm locally) (uploads `data/` to KV, then deploys the Worker with `DATA_VERSION` and `DATA_PUBLISHED_AT`). Node 22+.
+- Workers Builds on `main`: `pnpm install --frozen-lockfile` (automatic, from the lockfile) then `npm run deploy` (the dashboard setting, left on npm on purpose; use pnpm locally) (applies the sightings D1 migrations, uploads `data/` to KV, then deploys the Worker with `DATA_VERSION` and `DATA_PUBLISHED_AT`). Node 22+. The D1 database must already exist. See the sightings section.
 
 ## Styling
 
@@ -114,6 +114,17 @@ When a photo is opened, a second model finds the bird, the page crops to the lar
 - Development Mac, Playwright, 500 by 375 stream: Chromium 8.8 frames a second, WebKit 8.2. These say nothing about phones.
 - **Not measured or checked: any real phone.** In particular: the frame rate, battery and heat; whether iOS Safari and Chrome on Android offer `zoom` (web sources say Chrome on Android does and are unclear about current iOS); the camera in the installed app on iOS, and what iOS does to the stream when the app goes to the background (the page stops on `visibilitychange` and on the track ending, untested there); whether the 60-second idle limit suits the field; Live with no signal (nothing in it uses the network once the models are loaded, but no test runs it offline).
 
+## Sightings log (issue 218)
+
+When `/identify/sound` or `/identify/photo` names a species, the page adds one row to a public log: species slug and English name, confidence as a percentage, UTC time, and a place when there is one. A map can plot the rows whose latitude is set. Drawing that map is out of scope. The full rules are [docs/sightings.md](docs/sightings.md).
+
+- **The recording never leaves the device. The photo never leaves the device.** People may speak in a recording. A person, including someone famous or undressed, may be in a photo. Neither file is uploaded or stored. From a photo the page reads only an EXIF GPS latitude and longitude (JPEG APP1 or PNG eXIf), on the device, and discards the rest of the file. HEIC and a Live camera frame have no EXIF position.
+- **Place.** `locationSource` is `exif` (from the photo), `gps` (the browser Geolocation prompt), `manual` (typed decimal degrees), or `declined`. A decline stores the row with null coordinates. It can be searched by species and is left out of place searches. A decline or a typed place is remembered for the tab only. GPS is not copied into storage beyond the row itself.
+- **What counts.** A finished clip records its top species when one stands out. Listen mode records each species the first time it joins that session's list. A photo records its top species when the result is a species or unsure, not a family. Live mode records each new species name, not a family.
+- **Storage is D1**, database `knp-birds-sightings`, binding `SIGHTINGS_DB`, migration `migrations/0001_sightings.sql`. KV cannot answer a bounding box. R2 is files, and these rows are not files. `pnpm run deploy` applies the remote migration before the Worker deploy, and refuses the placeholder `database_id`. **Create the database before the first production deploy** (`pnpm exec wrangler d1 create knp-birds-sightings`) and paste the id into `wrangler.toml`. Until then `/api/sightings` returns 503 and the rest of the site is unchanged.
+- **API.** `POST /api/sightings` inserts. The id is a client UUID, and a repeat is a no-op. `GET /api/sightings` searches by `species`, by `south`/`west`/`north`/`east`, or by `latitude`/`longitude`/`radiusKm`. The species must exist. Confidence is clamped to 0–100. Coordinates outside the legal range are clamped onto the edge. Posts are limited to 30 a minute per address. The address is the limiter key only and is not stored.
+- **Offline.** The page writes the row to IndexedDB (`knp-sightings`) before it asks for a place, and sends it when a page is open and the network is back. A lost response does not duplicate the row.
+
 ## Installed web app and download panel (issue 157)
 
 The site can be saved to a phone's home screen (`/manifest.webmanifest`, `display: standalone`). Opened from there, and only there, `/offline.js` registers the service worker (`/sw.js`), saves the guide's pages, and shows a download panel on the home page with six options. In a browser tab the script does nothing.
@@ -156,6 +167,8 @@ Species files may now carry `size.wingspanCm`, `size.massG`, `flightless` and `d
 | `data/media/mirror.json` | Written by `pnpm run media:publish`: the photographs and clips copied into R2 for the installed web app, with sizes. All 970 files are copied; rerun it when photographs or recordings change |
 | `data/identify/` | BirdNET label map for `/identify/sound` and its hand-checked synonym table; `photo-model.json` for `/identify/photo` |
 | `docs/schema.md`, `docs/content.schema.json` | Document shapes |
+| `docs/sightings.md` | The identify-page sightings log: privacy, place, D1, and the API |
+| `migrations/` | D1 migrations for that log. Applied by `pnpm run deploy` |
 | `docs/species-sources.md`, `docs/families-sources.md`, `docs/population-sources.md`, `docs/audio.md` | How lists, estimates and recordings were sourced |
 | `scripts/` | `seed.mjs`, `publish-kv.mjs`, `deploy.mjs`, `indexnow.mjs`, `process-recordings.mjs`, `map-birdnet-labels.mjs`, `publish-models.mjs`, `huggingface.mjs` |
 | `src/` | Worker and the optional client scripts (`src/client/`) |

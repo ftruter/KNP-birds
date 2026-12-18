@@ -2,6 +2,7 @@ import { withCache } from './cache.js'
 import { bindMcpRequest, MCP_PATH, mcpHandler } from './mcp.js'
 import { parseUrl } from './route.js'
 import { methodNotAllowed, serverError } from './respond.js'
+import { handleSightings, SIGHTINGS_PATH } from './sightings.js'
 import { renderRoute } from './site.js'
 
 export default {
@@ -17,6 +18,7 @@ export default {
 
 export const handleRequest = async (request, env, ctx) => {
   const url = new URL(request.url)
+  if (url.pathname === SIGHTINGS_PATH) return handleSightings(request, env)
   let format = 'html'
   try {
     const route = parseUrl(url)

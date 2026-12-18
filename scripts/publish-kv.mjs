@@ -85,7 +85,7 @@ const capturesStdout = (args) =>
   args[1] === 'key' &&
   (args[2] === 'list' || args[2] === 'get')
 
-export const runWrangler = (args) =>
+export const runWrangler = (args, env = {}) =>
   new Promise((resolve, reject) => {
     const child = spawn(
       process.execPath,
@@ -93,6 +93,7 @@ export const runWrangler = (args) =>
       {
         cwd: root,
         stdio: capturesStdout(args) ? ['ignore', 'pipe', 'inherit'] : 'inherit',
+        env: { ...process.env, ...env },
       },
     )
     const chunks = []

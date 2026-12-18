@@ -1872,6 +1872,29 @@ body:has(.call-dock) .site-footer { padding-block-end: var(--gap); }
   }
 }
 
+.identify-place {
+  display: grid;
+  gap: var(--gap-half);
+  margin-block-start: var(--gap);
+  min-inline-size: 0;
+  font-family: var(--sans);
+}
+.identify-place p { margin-block: 0; }
+.identify-place label {
+  display: grid;
+  gap: var(--gap-half);
+  max-inline-size: 20rem;
+}
+.identify-place input {
+  font: inherit;
+  padding: var(--gap-half);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  max-inline-size: 100%;
+}
+
 .visually-hidden {
   position: absolute;
   inline-size: 1px;
