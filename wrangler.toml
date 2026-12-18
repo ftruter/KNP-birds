@@ -52,6 +52,21 @@ binding = "CF_VERSION_METADATA"
 binding = "IMAGES"
 bucket_name = "knp-birds-images"
 
+# Sightings log. database_id is a placeholder until the database exists:
+#   pnpm exec wrangler d1 create knp-birds-sightings
+# Paste the printed id here. Deploy refuses the placeholder.
+[[d1_databases]]
+binding = "SIGHTINGS_DB"
+database_name = "knp-birds-sightings"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# The key is the connecting IP and is not written to D1, logs, or the response.
+[[ratelimits]]
+name = "SIGHTINGS_LIMIT"
+namespace_id = "knp-birds-sightings"
+simple = { limit = 30, period = 60 }
+
 [[routes]]
 pattern = "birds.truter.world"
 custom_domain = true

@@ -14,6 +14,7 @@ export const IDENTIFY_SCRIPTS = [
   '/identify-worker.js',
   '/identify-capture.js',
   '/identify-photo.js',
+  '/sightings.js',
 ]
 /** The site icon in every size. Built by scripts/build-icons.mjs. */
 export const ICON_PATHS = [

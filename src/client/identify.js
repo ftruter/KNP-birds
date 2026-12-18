@@ -467,6 +467,22 @@ const boot = async () => {
   if (note) note.hidden = true
   root.hidden = false
 
+  let sightingsApi = null
+  const recordSighting = (bird, score) => {
+    sightingsApi ??= import(root.dataset.sightings)
+    sightingsApi
+      .then((api) =>
+        api.recordIdentification({
+          channel: 'sound',
+          speciesSlug: bird.slug,
+          speciesName: bird.en,
+          score,
+          exif: null,
+        }),
+      )
+      .catch((error) => console.error(error))
+  }
+
   const status = part('status')
   const progress = part('progress')
   const consent = part('consent')
@@ -630,6 +646,10 @@ const boot = async () => {
         : `Finished. ${result.candidates.length} ${result.candidates.length === 1 ? 'candidate' : 'candidates'} listed below.`,
     )
     heading.focus()
+    if (result.kind === 'species' && result.candidates[0]) {
+      const top = result.candidates[0]
+      recordSighting(top.bird, top.score)
+    }
   }
 
   const analyse = async (samples) => {
@@ -874,7 +894,11 @@ const boot = async () => {
     const arrived = run.list
       .map((entry) => entry.bird)
       .filter((bird) => !run.announced.has(bird.slug))
-    for (const bird of arrived) run.announced.add(bird.slug)
+    for (const bird of arrived) {
+      run.announced.add(bird.slug)
+      const entry = run.list.find((item) => item.bird.slug === bird.slug)
+      recordSighting(bird, entry?.score)
+    }
     if (arrived.length)
       say(`Heard: ${arrived.map((bird) => bird.en).join(', ')}.`)
   }

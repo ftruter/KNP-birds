@@ -231,7 +231,9 @@ test('deploy seeds KV before the worker and passes the version vars', async () =
   const order = []
   const publishedAt = 1_700_000_000_000
   const version = 'a'.repeat(64)
+  const databaseId = '11111111-1111-4111-8111-111111111111'
   const result = await deploy({
+    databaseId,
     publish: async () => {
       order.push('publish')
       return { version, publishedAt }
@@ -244,10 +246,17 @@ test('deploy seeds KV before the worker and passes the version vars', async () =
     },
   })
   assert.deepEqual(result, { version, publishedAt })
-  assert.equal(order[2], 'announce')
-  assert.equal(order[0], 'publish')
-  assert.deepEqual(order[1], deployWorkerArgs(version, publishedAt))
-  assert.deepEqual(order[1], [
+  assert.equal(order[3], 'announce')
+  assert.deepEqual(order[0], [
+    'd1',
+    'migrations',
+    'apply',
+    'knp-birds-sightings',
+    '--remote',
+  ])
+  assert.equal(order[1], 'publish')
+  assert.deepEqual(order[2], deployWorkerArgs(version, publishedAt))
+  assert.deepEqual(order[2], [
     'deploy',
     '--var',
     `DATA_VERSION:${version}`,
@@ -259,21 +268,41 @@ test('deploy seeds KV before the worker and passes the version vars', async () =
 })
 
 test('deploy does not upload the worker when KV publish fails', async () => {
+  const ran = []
+  await assert.rejects(
+    () =>
+      deploy({
+        databaseId: '11111111-1111-4111-8111-111111111111',
+        publish: async () => {
+          throw new Error('upload failed')
+        },
+        run: async (args) => {
+          ran.push(args[0])
+        },
+        announce: async () => {
+          ran.push('announce')
+        },
+      }),
+    /upload failed/,
+  )
+  assert.deepEqual(ran, ['d1'])
+})
+
+test('deploy refuses the placeholder sightings database before it uploads', async () => {
   let ran = false
   await assert.rejects(
     () =>
       deploy({
+        databaseId: '00000000-0000-0000-0000-000000000000',
         publish: async () => {
-          throw new Error('upload failed')
+          ran = true
+          return { version: 'a'.repeat(64), publishedAt: 1 }
         },
         run: async () => {
           ran = true
         },
-        announce: async () => {
-          ran = true
-        },
       }),
-    /upload failed/,
+    /knp-birds-sightings/,
   )
   assert.equal(ran, false)
 })

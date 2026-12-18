@@ -22,6 +22,7 @@ import {
   sentence,
 } from './identify.js'
 import { pageMd } from './markdown.js'
+import { sightingPlaceHtml } from './sightings.js'
 
 const TITLE = 'Identify a bird from a photo'
 const INTRO =
@@ -156,7 +157,7 @@ export const renderIdentifyPhotoHtml = ({ origin, doc }) => {
 <p>${escapeHtml(INTRO)}</p>
 <p class="identify-privacy">${escapeHtml(PHOTO_PRIVACY_NOTE)}</p>
 <p id="identify-nojs" class="identify-note"><span id="identify-nojs-reason">${escapeHtml(NO_JS_NOTE)}</span> You can still browse the <a href="/families">families</a> and the <a href="/species">species list</a>, or <a href="/search">search by name</a>.</p>
-<section id="identify" class="identify" hidden data-doc="${IDENTIFY_PHOTO_PATH}.json" data-worker="${escapeHtml(identifySrc('/identify-worker.js'))}" data-models="${escapeHtml(photoModelBase)}" data-runtime="${escapeHtml(modelBase)}" data-model-file="${escapeHtml(PHOTO_MODEL.file)}" data-model-bytes="${PHOTO_MODEL.bytes}" data-download-bytes="${photoDownloadBytes}" data-input-size="${PHOTO_MODEL.inputSize}" data-cache="identify-photo-${escapeHtml(PHOTO_MODEL.version)}" data-checks="${escapeHtml(JSON.stringify(modelChecks(photoModelBase + PHOTO_MODEL.file, PHOTO_MODEL.sha256)))}" data-detector="${escapeHtml(JSON.stringify(detectorData()))}">
+<section id="identify" class="identify" hidden data-doc="${IDENTIFY_PHOTO_PATH}.json" data-worker="${escapeHtml(identifySrc('/identify-worker.js'))}" data-sightings="${escapeHtml(identifySrc('/sightings.js'))}" data-models="${escapeHtml(photoModelBase)}" data-runtime="${escapeHtml(modelBase)}" data-model-file="${escapeHtml(PHOTO_MODEL.file)}" data-model-bytes="${PHOTO_MODEL.bytes}" data-download-bytes="${photoDownloadBytes}" data-input-size="${PHOTO_MODEL.inputSize}" data-cache="identify-photo-${escapeHtml(PHOTO_MODEL.version)}" data-checks="${escapeHtml(JSON.stringify(modelChecks(photoModelBase + PHOTO_MODEL.file, PHOTO_MODEL.sha256)))}" data-detector="${escapeHtml(JSON.stringify(detectorData()))}">
 <p id="identify-status" class="identify-status" role="status" aria-live="polite"></p>
 <div id="identify-consent" hidden>
 <h2>Download the recogniser</h2>
@@ -233,6 +234,7 @@ export const renderIdentifyPhotoHtml = ({ origin, doc }) => {
 <p id="identify-timing" class="identify-timing" hidden></p>
 </details>
 </section>
+${sightingPlaceHtml()}
 </section>
 <h2 id="reading">How to read the results</h2>
 <ul>
@@ -293,10 +295,11 @@ This is an interactive page for people. It needs a browser with JavaScript and W
 ## How it works
 
 - ${PHOTO_PRIVACY_NOTE}
+- A named species is one row in the public sightings log, \`GET /api/sightings\`. Search with \`?species=<slug>\`, or \`?south=&west=&north=&east=\` for a box, or \`?latitude=&longitude=&radiusKm=\` for a radius. A row saved with no place has \`locationSource\` of \`declined\` and null coordinates, and place searches leave it out. JPEG and PNG GPS is read on the device. A HEIC file has no position read from it, so the page asks for one instead.
 - ${DOWNLOAD_NOTE} The visitor is asked before the download starts.
 - The model is the ${PHOTO_MODEL_CREDIT.name} (version \`${inlineText(doc?.model?.version ?? PHOTO_MODEL.version)}\`): ${inlineText(doc?.model?.baseModel ?? 'a compact image classifier')} fine-tuned on ${Number(doc?.model?.trainingPhotos ?? 0).toLocaleString('en')} openly licensed, research-grade iNaturalist photographs. It runs with ${PHOTO_MODEL_CREDIT.runtime.name} as WebAssembly in a Web Worker. The model is served from this site, under \`${photoModelBase}\`.
 - A second, smaller model finds the bird: ${PHOTO_DETECTOR_CREDIT.name} (${PHOTO_DETECTOR_CREDIT.licence}, trained on COCO, weights unchanged, served from \`${photoDetectorBase}\`). The page takes the largest box it labels a bird with a score of at least ${PHOTO_DETECTOR.score}, widens it to a square with a margin, and shows the crop it used beside the results. The visitor can change the crop, or try another bird when several were found. When no bird is found, the visitor puts the square on the bird.
-- Live mode asks for the camera and shows it in the page. It takes a frame, finds the bird and scores it, then takes the next, at most ten frames a second. The name shown comes from the average of the last few frames. Frames are never stored or sent anywhere. This page alone allows the camera (\`Permissions-Policy: camera=(self)\`).
+- Live mode asks for the camera and shows it in the page. It takes a frame, finds the bird and scores it, then takes the next, at most ten frames a second. The name shown comes from the average of the last few frames. Frames are never stored or sent anywhere. This page alone allows the camera (\`Permissions-Policy: camera=(self)\`). A live name has no EXIF position, so the place is the device's location only if the visitor allows it.
 - The square is shrunk to ${PHOTO_MODEL.inputSize} × ${PHOTO_MODEL.inputSize} pixels and scored once. The model returns one score per species; a family scores the sum of its species.
 - Only species in this guide can be returned.
 - [Model card](${MODEL_CARD_URL}) · [Training photographs, with photographer and licence](${TRAINING_MANIFEST_URL})

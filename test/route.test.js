@@ -68,6 +68,7 @@ test('format and KV key selection', () => {
     ['/identify/photo.md', 'identify-photo', 'md', '/identify/photo'],
     ['/identify/photo.json', 'identify-photo', 'json', '/identify/photo'],
     ['/identify-photo.js', 'identify-script', 'html', '/identify-photo.js'],
+    ['/sightings.js', 'identify-script', 'html', '/sightings.js'],
     ['/identify/video', 'not-found', 'html', '/identify/video'],
     ['/.well-known/ard.json', 'ard', 'json', '/.well-known/ard.json'],
     [

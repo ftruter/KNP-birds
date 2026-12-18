@@ -328,6 +328,7 @@ test(
       'identify-worker.js',
       'identify.js',
       'offline.js',
+      'sightings.js',
       'sw.js',
     ])
     for (const name of Object.keys(site.scripts)) {

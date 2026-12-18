@@ -179,6 +179,7 @@ test('a failed submission does not fail the deploy', async (t) => {
   t.mock.method(console, 'error', quiet)
   const version = 'a'.repeat(64)
   const result = await deploy({
+    databaseId: '11111111-1111-4111-8111-111111111111',
     publish: async () => ({ version, publishedAt: 1 }),
     run: async () => {},
     announce: async () => {

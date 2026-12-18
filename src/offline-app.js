@@ -171,6 +171,7 @@ export const offlineManifest = (doc, version = '') => {
     identifySrc('/identify-worker.js'),
     identifySrc('/identify-capture.js'),
     identifySrc('/identify-photo.js'),
+    identifySrc('/sightings.js'),
     `${IDENTIFY_PHOTO_PATH}.json`,
     `${IDENTIFY_SOUND_PATH}.json`,
     // Name lists for /search when the network fails. The service worker

@@ -48,7 +48,7 @@ import {
   rowsForFamily,
   rowsForSpeciesIndex,
 } from './catalog.js'
-import { clientSrc, offlineSrc, styleSrc } from './client.js'
+import { clientSrc, identifySrc, offlineSrc, styleSrc } from './client.js'
 import { taxonomySectionHtml } from './taxonomy.js'
 import { ICON_LINKS } from './icon.js'
 import { INSTALL_LINKS } from './offline-app.js'
@@ -1297,6 +1297,7 @@ ${INSTALL_LINKS}
 <link rel="stylesheet" href="${styleSrc}">
 <script type="module" defer src="${clientSrc}"></script>
 <script type="module" defer src="${offlineSrc}"></script>
+<script type="module" defer src="${identifySrc('/sightings.js')}"></script>
 ${scripts.map((src) => `<script type="module" defer src="${escapeHtml(src)}"></script>\n`).join('')}${structured}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

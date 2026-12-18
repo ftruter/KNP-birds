@@ -155,6 +155,10 @@ test('without javascript the page explains itself and links onward', async () =>
     assert.match(body, new RegExp(`<button type="button" id="identify-${id}"`))
   // What it cannot do is stated on the page itself.
   assert.match(body, /cannot tell that a photo is not a bird/)
+  assert.match(body, /The photo is never part of that sighting/)
+  assert.match(body, /EXIF data/)
+  assert.match(body, /id="identify-place"/)
+  assert.match(body, /data-sightings="\/sightings\.js\?v=[0-9a-f]+"/)
   assert.match(body, /Phone photos have not been measured yet/)
   assert.match(body, /<h3>Weak groups<\/h3>/)
   // Three things a visitor needs stay in view. The test figures, the time a
@@ -197,13 +201,13 @@ test('wasm and the camera are allowed on this page only, and no microphone', asy
   // photos are drawn on a canvas, so no blob: address is allowed.
   assert.equal(
     page.headers.get('permissions-policy'),
-    'camera=(self), microphone=(), geolocation=()',
+    'camera=(self), microphone=(), geolocation=(self)',
   )
   assert.doesNotMatch(IDENTIFY_CSP, /blob:/)
   // The sound page keeps the microphone and gains no camera.
   assert.equal(
     (await fetch('/identify/sound')).headers.get('permissions-policy'),
-    'camera=(), microphone=(self), geolocation=()',
+    'camera=(), microphone=(self), geolocation=(self)',
   )
 
   // The worker both pages share is governed by the policy on its own script.
@@ -931,6 +935,7 @@ test('live mode names a bird once it has led, and keeps the name', () => {
     name: 'A Barbet',
     family: false,
     confidence: 'likely',
+    score: 0.8999999761581421,
     outOfSeason: false,
   })
 

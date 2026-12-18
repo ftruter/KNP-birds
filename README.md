@@ -83,16 +83,25 @@ Workers Builds on `main` should use:
 - Build command: none. Workers Builds sees `pnpm-lock.yaml` and runs `pnpm install --frozen-lockfile` itself, with pnpm 9. `pnpm-workspace.yaml` lists the root as its one package because pnpm 9 rejects a workspace file without a `packages` list.
 - Deploy command: `npm run deploy`. This is the one place npm stays: the build image has it, and pnpm is used here only to make local installs and worktrees faster and smaller. Locally, run `pnpm run deploy`.
 
-`pnpm run deploy` fails the build if either step fails:
+`pnpm run deploy` fails the build if any of these steps fails:
 
-1. Regenerates derived fields from `data/` and uploads them to the `BIRDS_KV` namespace (`wrangler kv bulk put --remote --binding BIRDS_KV`). Re-running writes the same keys again. Keys removed from `data/` are deleted only when they start with `species/`, `family/`, `index/`, or `vocab/`. Any other key in the namespace is left alone.
-2. Deploys the Worker with `DATA_VERSION` (a SHA-256 of that payload) and `DATA_PUBLISHED_AT` (the time the upload finished).
+1. Applies D1 migrations for the sightings log (`migrations/`, database `knp-birds-sightings`). The database has to exist already. See below.
+2. Regenerates derived fields from `data/` and uploads them to the `BIRDS_KV` namespace (`wrangler kv bulk put --remote --binding BIRDS_KV`). Re-running writes the same keys again. Keys removed from `data/` are deleted only when they start with `species/`, `family/`, `index/`, or `vocab/`. Any other key in the namespace is left alone.
+3. Deploys the Worker with `DATA_VERSION` (a SHA-256 of that payload) and `DATA_PUBLISHED_AT` (the time the upload finished).
 
 KV is written before the Worker so the new version renders the data it advertises.
 
 After the Worker is deployed, the pages whose data changed are sent to [IndexNow](https://www.indexnow.org) (`scripts/indexnow.mjs`), which Bing, Yandex and the other member search engines read. Google does not take part: it reads `/sitemap.xml`. The key is public and the Worker serves it at `/<key>.txt` (`src/indexnow.js`). A manifest in KV, `meta/indexnow`, records what was last sent, so only changed, new and removed pages go out; with no manifest, every page does. A failed submission is logged and does not fail the build: the next deploy sends those pages again. A change to the templates alone sends nothing. `pnpm run indexnow:dry-run` lists what would be sent.
 
 `/identify/sound` also needs its model and runtime in the `knp-birds-images` bucket. That is a separate, one-off step per model version, not part of the build: `pnpm run models:publish` (see `scripts/publish-models.mjs`; `pnpm run models:dry-run` lists the files without a token). It needs a token that can write to that bucket. Until it has run, the page loads but cannot download the recogniser.
+
+Sightings from the two identify pages are a separate store. They live in a D1 database, not in KV: a sighting is one row, and the log is searched by species and by place. The recording and the photo are never uploaded. See [docs/sightings.md](docs/sightings.md). Deploy does not create that database. Before the first deploy that includes it:
+
+```sh
+pnpm exec wrangler d1 create knp-birds-sightings
+```
+
+Put the printed `database_id` on the `SIGHTINGS_DB` binding in `wrangler.toml`. Until that id replaces the placeholder, `pnpm run deploy` stops before it uploads. With the id set, deploy applies `migrations/` to the remote database and then deploys the Worker.
 
 `/identify/photo` works the same way with its own model, which this project trains itself: see [training/identify-photo/README.md](training/identify-photo/README.md) and the model card, [docs/identify-photo-model.md](docs/identify-photo-model.md). `pnpm run models:publish -- --only photo` uploads just that model, and with it the small detector that finds the bird in the photo (`data/models/bird-detector.tflite`, made by `training/identify-photo/strip-detector.py` from Google's EfficientDet-Lite0). It reuses the sound page's runtime, so that must be in the bucket too. The same command then publishes the photo model on Hugging Face ([FTruter/knp-birds-photo](https://huggingface.co/FTruter/knp-birds-photo)) for people who want to build on it: weights, model card, training code and test photos, tagged with the model version. The site never downloads from Hugging Face. `--dry-run` shows both uploads and `--no-hf` skips Hugging Face.
 
